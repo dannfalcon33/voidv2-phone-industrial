@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="void-chrome-fill" x1="16%" y1="6%" x2="84%" y2="96%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="32%" stop-color="#e3e8ee" />
+      <stop offset="52%" stop-color="#8b939e" />
+      <stop offset="70%" stop-color="#30363f" />
+      <stop offset="88%" stop-color="#9ca4b0" />
+      <stop offset="100%" stop-color="#eef2f6" />
+    </linearGradient>
+    <linearGradient id="void-chrome-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#9aa2ad" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.85" />
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="24" fill="#090a0d" />
+  <rect x="2" y="2" width="116" height="116" rx="22" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2" />
+  <g transform="translate(12, 13.5) scale(0.8)">
+    <path
+      d="M 8.7 11.4 L 49.2 11.4 L 56.85 27.6 L 36.6 27.6 L 60 71.7 L 83.4 27.6 L 63.15 27.6 L 70.8 11.4 L 111.3 11.4 L 62.03 108.6 L 57.97 108.6 Z"
+      fill="url(#void-chrome-fill)"
+      stroke="url(#void-chrome-rim)"
+      stroke-width="2.2"
+      stroke-linejoin="miter"
+    />
+  </g>
+</svg>
