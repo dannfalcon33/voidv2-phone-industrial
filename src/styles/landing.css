@@ -54,6 +54,15 @@ body {
   min-height: 100vh;
 }
 
+canvas,
+svg,
+img {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }

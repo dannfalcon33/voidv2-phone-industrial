@@ -344,12 +344,14 @@ export function PhoneExperience({
         gl={{
           antialias: true,
           alpha: true,
+          preserveDrawingBuffer: false,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: LIGHTING_PROFILES.HERO.exposure,
         }}
         onCreated={({ gl, scene }) => {
           gl.outputColorSpace = THREE.SRGBColorSpace;
+          gl.domElement.dataset.protected = 'true';
           scene.background = null;
         }}
       >
