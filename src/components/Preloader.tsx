@@ -39,7 +39,7 @@ export function Preloader({ isReady }: PreloaderProps) {
       className={`preloader ${dismissed ? 'preloader--hidden' : ''}`}
       role="status"
       aria-live="polite"
-      aria-label="Cargando VOID V2"
+      aria-label="Loading VOID V2"
     >
       <div className="preloader__inner">
         <div className="preloader__emblem">

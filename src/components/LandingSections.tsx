@@ -1,49 +1,12 @@
 import { useEffect, useRef, useState, type MutableRefObject, type PointerEvent } from 'react';
-import { PHONE_COLOR_SPECS, type PhoneColorId } from '../phone/PhoneMaterials';
+import { type PhoneColorId } from '../phone/PhoneMaterials';
 import { setupUiChoreography } from '../animation/uiChoreography';
-import { STORAGE_PRICES, type StorageTier } from '../data/productConfig';
-
-const FINISH_OPTIONS: Array<{
-  id: PhoneColorId;
-  shortLabel: string;
-  code: string;
-  frameMaterial: string;
-  emblemMaterial: string;
-  gradient: string;
-}> = [
-  {
-    id: 'silver',
-    shortLabel: 'Plata',
-    code: 'TI-01',
-    frameMaterial: 'Aluminio 6061-T6 cepillado',
-    emblemMaterial: 'Acero cromo espejo',
-    gradient: 'linear-gradient(135deg, #f3f5f8 0%, #c8ccd0 52%, #8e949b 100%)',
-  },
-  {
-    id: 'black',
-    shortLabel: 'Obsidiana',
-    code: 'OB-02',
-    frameMaterial: 'Aluminio anodizado grafito',
-    emblemMaterial: 'Cromo PVD oscuro',
-    gradient: 'linear-gradient(135deg, #525861 0%, #2b2e33 52%, #121418 100%)',
-  },
-  {
-    id: 'blue',
-    shortLabel: 'Azul',
-    code: 'CB-03',
-    frameMaterial: 'Aluminio anodizado cobalto',
-    emblemMaterial: 'Cromo azul acero',
-    gradient: 'linear-gradient(135deg, #74a6d8 0%, #3a6b9c 52%, #1d3d61 100%)',
-  },
-  {
-    id: 'gold',
-    shortLabel: 'Oro Champán',
-    code: 'AU-04',
-    frameMaterial: 'Aluminio champán satinado',
-    emblemMaterial: 'Cromo dorado pulido',
-    gradient: 'linear-gradient(135deg, #f5e7c4 0%, #d4be92 52%, #988255 100%)',
-  },
-];
+import {
+  FINISH_OPTIONS,
+  getFinishOption,
+  STORAGE_PRICES,
+  type StorageTier,
+} from '../data/productConfig';
 
 const STORAGE_OPTIONS: StorageTier[] = ['256GB', '512GB', '1TB'];
 
@@ -72,18 +35,17 @@ export function LandingSections({
   const dragZoneRef = useRef<HTMLDivElement>(null);
   const [isConsoleCollapsed, setIsConsoleCollapsed] = useState(false);
 
-  const activeSpec = PHONE_COLOR_SPECS[selectedColor];
-  const activeFinish = FINISH_OPTIONS.find((opt) => opt.id === selectedColor) ?? FINISH_OPTIONS[0];
+  const activeFinish = getFinishOption(selectedColor);
   const activePrice = STORAGE_PRICES[selectedStorage];
 
-  // Coordinated UI choreography: hero entrance + ScrollTrigger reveals + active nav state
+  // Coordinated UI choreography: 4-step hero opening + ScrollTrigger reveals + active nav state
   useEffect(() => {
     const root = containerRef.current;
     if (!root || !isSceneReady) return;
     return setupUiChoreography(root);
   }, [isSceneReady]);
 
-  // Horizontal-only drag turntable in Act 06 (native vertical scrolling untouched)
+  // Horizontal-only drag turntable in Configurator (native vertical scrolling untouched)
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     draggingRef.current = true;
     lastXRef.current = e.clientX;
@@ -110,27 +72,20 @@ export function LandingSections({
   return (
     <main id="scroll-narrative" ref={containerRef} className="narrative">
       {/* ===================================================================
-          ACT 01 — THE REVEAL (Editorial Composition · Obsidian #08090B)
+          HERO — Editorial Composition · Obsidian #08090B
           Unified Left Column (cols 1-5) | Dominant 3D Phone (cols 6-12)
       =================================================================== */}
       <section id="section-hero" className="act act--editorial act--hero">
         <div className="editorial-grid act-hero__grid">
           <div className="act-hero__copy">
-            <div className="meta-line hero-reveal-meta">
-              <span className="meta-dot" />
-              <span className="tech-label">VOID / INDUSTRIAL SERIES</span>
-              <span className="meta-divider">/</span>
-              <span className="tech-label">PRODUCT 001</span>
-            </div>
-
             <h1 className="hero-display hero-reveal-title">VOID V2</h1>
 
-            <p className="hero-kicker hero-reveal-title">
+            <p className="hero-kicker hero-reveal-kicker">
               ENGINEERED BEYOND ORDINARY.
             </p>
 
             <p className="lead-copy hero-reveal-body">
-              Precisión en cada superficie. Propósito en cada detalle.
+              Precision in every surface. Purpose in every detail.
             </p>
 
             <div className="hero-actions hero-reveal-cta">
@@ -161,73 +116,73 @@ export function LandingSections({
       </section>
 
       {/* ===================================================================
-          ACT 02 — THE MATERIAL (Macro Product Composition · Pearl #E8E9E7)
+          THE MATERIAL — Macro Product Composition · Pearl #E8E9E7
           Centered Monumental 3D Phone | Peripheral Top-Left & Bottom-Right Specs
       =================================================================== */}
       <section id="section-chassis" className="act act--macro act--material">
         <div className="editorial-grid act-material__grid">
           <div className="act-material__top-left reveal-group">
-            <span className="tech-label reveal-item">ACT 02 / MATERIAL · 6061-T6</span>
+            <span className="tech-label reveal-item">MATERIAL · 6061-T6</span>
             <h2 className="section-headline reveal-item">
               BUILT FROM MATTER.
             </h2>
             <p className="lead-copy reveal-item">
-              Aluminio mecanizado de precisión. Aristas limpias, biselado continuo y nueve tornillos Torx T2 visibles integrados al chasis.
+              Precision-machined aluminum. Clean edges, continuous chamfers, and nine exposed Torx T2 fasteners integrated directly into the chassis.
             </p>
           </div>
 
-          <aside className="act-material__bottom-right reveal-group" aria-label="Especificaciones del chasis">
+          <aside className="act-material__bottom-right reveal-group" aria-label="Chassis specifications">
             <div className="callout-row reveal-item">
-              <span className="tech-label">CHASIS</span>
-              <span className="spec-value">Aluminio Cepillado · CNC</span>
+              <span className="tech-label">CHASSIS</span>
+              <span className="spec-value">CNC Brushed Aluminum</span>
             </div>
             <div className="callout-row reveal-item">
-              <span className="tech-label">FIJACIÓN</span>
-              <span className="spec-value tabular">9 × Torx T2 Acero</span>
+              <span className="tech-label">FASTENING</span>
+              <span className="spec-value tabular">9 × Steel Torx T2</span>
             </div>
             <div className="callout-row reveal-item">
-              <span className="tech-label">PERFIL</span>
-              <span className="spec-value tabular">8.8 mm · Geometría plana</span>
+              <span className="tech-label">PROFILE</span>
+              <span className="spec-value tabular">8.8 mm · Flat geometry</span>
             </div>
             <div className="callout-row reveal-item">
-              <span className="tech-label">SUPERFICIE</span>
-              <span className="spec-value">Cepillado lineal anodizado</span>
+              <span className="tech-label">SURFACE</span>
+              <span className="spec-value">Linear anodized brush</span>
             </div>
           </aside>
         </div>
       </section>
 
       {/* ===================================================================
-          ACT 03 — OPTICAL SYSTEM (Macro Product Composition · Obsidian #08090B)
+          OPTICAL SYSTEM — Macro Product Composition · Obsidian #08090B
           Extreme Macro Camera Island in LEFT 58% | Technical Callouts in RIGHT
       =================================================================== */}
       <section id="section-optics" className="act act--macro act--optics">
         <div className="editorial-grid">
           <div className="act-optics__panel reveal-group">
-            <span className="tech-label reveal-item">ACT 03 / OPTICAL SYSTEM</span>
+            <span className="tech-label reveal-item">OPTICAL SYSTEM</span>
             <h2 className="section-headline reveal-item">
               OPTICS WITHOUT COMPROMISE.
             </h2>
             <p className="lead-copy reveal-item">
-              Cada detalle tiene un propósito. Isla metálica elevada con cuatro lentes de cristal óptico, aros de acero mecanizado y difusor Quad-LED central.
+              Every detail has a purpose. An elevated metallic island houses four optical crystal lenses, CNC stainless steel rings, and a central Quad-LED diffuser.
             </p>
 
             <div className="tech-table reveal-item">
               <div className="tech-table__row">
-                <span className="tech-label">ARQUITECTURA</span>
-                <span className="spec-value">Matriz cuádruple simétrica 2×2</span>
+                <span className="tech-label">ARCHITECTURE</span>
+                <span className="spec-value">Symmetric 2×2 quad matrix</span>
               </div>
               <div className="tech-table__row">
-                <span className="tech-label">LENTES</span>
-                <span className="spec-value">Cristal óptico de alta transparencia</span>
+                <span className="tech-label">LENSES</span>
+                <span className="spec-value">High-clarity optical crystal</span>
               </div>
               <div className="tech-table__row">
-                <span className="tech-label">TRATAMIENTO</span>
-                <span className="spec-value">Recubrimiento antirreflejo multicapa</span>
+                <span className="tech-label">COATING</span>
+                <span className="spec-value">Multi-layer anti-reflective</span>
               </div>
               <div className="tech-table__row">
-                <span className="tech-label">AROS DE PROTECCIÓN</span>
-                <span className="spec-value">Acero inoxidable mecanizado CNC</span>
+                <span className="tech-label">PROTECTIVE RINGS</span>
+                <span className="spec-value">CNC-machined stainless steel</span>
               </div>
             </div>
           </div>
@@ -235,50 +190,50 @@ export function LandingSections({
       </section>
 
       {/* ===================================================================
-          ACT 04 — SIGNATURE / IDENTITY (Quiet Editorial · Graphite #15171B)
+          SIGNATURE / IDENTITY — Quiet Editorial · Graphite #15171B
           Restrained Copy Lower-Left | Mirror-Chrome V Emblem Center-Right
       =================================================================== */}
       <section id="section-identity" className="act act--editorial act--identity">
         <div className="editorial-grid act-identity__grid">
           <div className="act-identity__copy reveal-group">
-            <span className="tech-label reveal-item">ACT 04 / SIGNATURE</span>
+            <span className="tech-label reveal-item">SIGNATURE</span>
             <h2 className="section-headline reveal-item">
               IDENTITY IN EVERY DETAIL.
             </h2>
             <p className="lead-copy reveal-item">
-              El emblema V en cromo espejo contrasta en silencio sobre el panel trasero técnico micrograbado.
+              The mirror-chrome V emblem rests in quiet contrast over the micro-engraved technical back panel.
             </p>
             <div className="identity-meta reveal-item">
-              <span>EMBLEMA · ACERO CROMADO PULIDO A ESPEJO</span>
-              <span>PANEL · VIDRIO SATINADO MICROGRABADO</span>
+              <span>EMBLEM · MIRROR-POLISHED CHROME STEEL</span>
+              <span>PANEL · MICRO-ENGRAVED SATIN GLASS</span>
             </div>
           </div>
         </div>
       </section>
 
       {/* ===================================================================
-          ACT 05 — THE DISPLAY (Macro Product Composition · Obsidian #08090B)
+          THE DISPLAY — Macro Product Composition · Obsidian #08090B
           Front OLED Phone Left/Center | Editorial Numbers Right (cols 8-12)
       =================================================================== */}
       <section id="section-display" className="act act--macro act--display">
         <div className="editorial-grid">
           <div className="act-display__panel reveal-group">
-            <span className="tech-label reveal-item">ACT 05 / THE DISPLAY</span>
+            <span className="tech-label reveal-item">THE DISPLAY</span>
             <h2 className="section-headline reveal-item">
               PURE VISUAL PRECISION.
             </h2>
             <p className="lead-copy reveal-item">
-              Un giro limpio revela un frontal simétrico dominado por la pantalla plana OLED y el modo Always-On integrado.
+              A seamless rotation reveals a symmetric flat front dominated by the OLED display and integrated Always-On mode.
             </p>
 
             <div className="display-readouts reveal-item">
               <div className="display-readout">
                 <span className="display-readout__figure">LTPO OLED</span>
-                <span className="tech-label">PANEL FRONTAL PLANO · ALWAYS-ON</span>
+                <span className="tech-label">FLAT FRONT DISPLAY · ALWAYS-ON</span>
               </div>
               <div className="display-readout">
                 <span className="display-readout__figure tabular">120 Hz</span>
-                <span className="tech-label">TASA DE REFRESCO ADAPTATIVA</span>
+                <span className="tech-label">ADAPTIVE REFRESH RATE</span>
               </div>
             </div>
           </div>
@@ -286,17 +241,16 @@ export function LandingSections({
       </section>
 
       {/* ===================================================================
-          ACT 06 — YOUR VOID (Product Studio Composition · Studio Stage)
-          Left (cols 1-7): Interactive Drag Studio Stage |
-          Right (cols 8-12): Industrial Product Configurator Console
-          (Retractable on responsive viewports to inspect full 3D phone)
+          YOUR VOID — Product Studio Composition
+          Left (cols 1-7): Clean 3D Interactive Drag Stage |
+          Right (cols 8-12): Glassmorphic Industrial Configurator Console
       =================================================================== */}
       <section
         id="section-configurator"
         className={`act act--studio act--configurator ${isConsoleCollapsed ? 'act--console-collapsed' : ''}`}
       >
         <div className="editorial-grid act-studio__grid">
-          {/* Interactive Horizontal Drag Stage (preserves vertical page scroll) */}
+          {/* Clean Interactive Horizontal Drag Stage (3D phone only) */}
           <div
             ref={dragZoneRef}
             className="studio-turntable"
@@ -304,43 +258,24 @@ export function LandingSections({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerEnd}
             onPointerCancel={handlePointerEnd}
-            aria-label="Zona interactiva de estudio: arrastra horizontalmente para rotar el VOID V2"
-          >
-            <div className="studio-turntable__top">
-              <span className="tech-label">STUDIO VIEW / 360° HORIZONTAL</span>
-              <span className="tech-label tabular">{activeFinish.code} · {activeSpec.label}</span>
-            </div>
+            aria-label="Interactive 3D stage: drag horizontally to rotate VOID V2"
+          />
 
-            <div className="studio-turntable__controls">
-              <span className="turntable-hint">Arrastra horizontalmente para girar</span>
-              <button
-                type="button"
-                className="turntable-reset"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  dragRotYTargetRef.current = 0;
-                }}
-              >
-                Restablecer ángulo
-              </button>
-            </div>
-          </div>
-
-          {/* Industrial Product Studio Configurator */}
+          {/* Glassmorphic Industrial Studio Configurator */}
           <div className={`studio-console reveal-group ${isConsoleCollapsed ? 'studio-console--collapsed' : ''}`}>
             {/* Responsive Retract/Expand Drawer Header (visible on tablet/mobile) */}
             <div className="console-drawer-bar">
               <div className="console-drawer-bar__summary">
                 {isConsoleCollapsed ? (
                   <>
-                    <div className="drawer-quick-swatches" role="radiogroup" aria-label="Cambio rápido de acabado">
+                    <div className="drawer-quick-swatches" role="radiogroup" aria-label="Quick finish switch">
                       {FINISH_OPTIONS.map((opt) => (
                         <button
                           key={opt.id}
                           type="button"
                           role="radio"
                           aria-checked={selectedColor === opt.id}
-                          aria-label={opt.shortLabel}
+                          aria-label={opt.fullLabel}
                           className={`drawer-mini-swatch ${selectedColor === opt.id ? 'drawer-mini-swatch--active' : ''}`}
                           style={{ background: opt.gradient }}
                           onClick={() => onSelectColor(opt.id)}
@@ -352,7 +287,7 @@ export function LandingSections({
                     </span>
                   </>
                 ) : (
-                  <span className="tech-label">PERSONALIZACIÓN · VOID V2</span>
+                  <span className="tech-label">CUSTOMIZE · VOID V2</span>
                 )}
               </div>
 
@@ -363,7 +298,7 @@ export function LandingSections({
                 aria-controls="configurator-body"
                 onClick={() => setIsConsoleCollapsed((prev) => !prev)}
               >
-                <span>{isConsoleCollapsed ? 'Personalizar' : 'Ver móvil'}</span>
+                <span>{isConsoleCollapsed ? 'Customize' : 'View phone'}</span>
                 <span className="console-drawer-toggle__icon" aria-hidden="true">
                   {isConsoleCollapsed ? '▴' : '▾'}
                 </span>
@@ -373,7 +308,7 @@ export function LandingSections({
             <div id="configurator-body" className="console-collapsible-body">
               <div className="console-collapsible-inner">
                 <div className="studio-console__head reveal-item">
-                  <span className="tech-label">ACT 06 / YOUR VOID</span>
+                  <span className="tech-label">YOUR VOID</span>
                   <div className="console-title-row">
                     <h2 className="console-title">VOID V2</h2>
                     <span className="console-price tabular">
@@ -385,11 +320,11 @@ export function LandingSections({
                 {/* Finish Selector */}
                 <div className="console-section reveal-item">
                   <div className="console-section__meta">
-                    <span className="tech-label">ACABADO</span>
-                    <span className="console-active-label">{activeSpec.label}</span>
+                    <span className="tech-label">FINISH</span>
+                    <span className="console-active-label">{activeFinish.fullLabel}</span>
                   </div>
 
-                  <div className="finish-selector" role="radiogroup" aria-label="Acabado VOID V2">
+                  <div className="finish-selector" role="radiogroup" aria-label="VOID V2 Finish">
                     {FINISH_OPTIONS.map((opt) => {
                       const isActive = selectedColor === opt.id;
                       return (
@@ -407,7 +342,7 @@ export function LandingSections({
                           />
                           <span className="finish-option__text">
                             <strong>{opt.shortLabel}</strong>
-                            <span className="tabular">{opt.code}</span>
+                            <span>{opt.toneLabel}</span>
                           </span>
                         </button>
                       );
@@ -418,13 +353,13 @@ export function LandingSections({
                 {/* Storage Selector */}
                 <div className="console-section reveal-item">
                   <div className="console-section__meta">
-                    <span className="tech-label">ALMACENAMIENTO</span>
+                    <span className="tech-label">STORAGE</span>
                     <span className="console-active-label tabular">
                       {selectedStorage.replace('GB', ' GB').replace('TB', ' TB')}
                     </span>
                   </div>
 
-                  <div className="storage-selector" role="radiogroup" aria-label="Almacenamiento">
+                  <div className="storage-selector" role="radiogroup" aria-label="Storage capacity">
                     {STORAGE_OPTIONS.map((tier) => {
                       const isActive = selectedStorage === tier;
                       return (
@@ -451,11 +386,11 @@ export function LandingSections({
                 {/* Physical material summary & CTA */}
                 <div className="console-summary reveal-item">
                   <div className="console-summary__row">
-                    <span className="tech-label">ESTRUCTURA</span>
+                    <span className="tech-label">STRUCTURE</span>
                     <span className="spec-value">{activeFinish.frameMaterial}</span>
                   </div>
                   <div className="console-summary__row">
-                    <span className="tech-label">EMBLEMA V</span>
+                    <span className="tech-label">V EMBLEM</span>
                     <span className="spec-value">{activeFinish.emblemMaterial}</span>
                   </div>
                 </div>
@@ -466,20 +401,13 @@ export function LandingSections({
                     className="btn-solid btn-solid--full"
                     onClick={onOpenReserve}
                   >
-                    Reservar VOID V2 — ${activePrice.toLocaleString('en-US')} USD
+                    Reserve VOID V2 — ${activePrice.toLocaleString('en-US')} USD
                   </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
-        <footer className="launch-footer">
-          <div className="editorial-grid launch-footer__grid">
-            <span className="tech-label launch-footer__left">VOID / INDUSTRIAL SERIES · PRODUCT 001</span>
-            <span className="tech-label launch-footer__right">© 2026 VOID INDUSTRIAL TECHNOLOGY</span>
-          </div>
-        </footer>
       </section>
     </main>
   );

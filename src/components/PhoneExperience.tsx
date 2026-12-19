@@ -19,7 +19,7 @@ import { bindCameraChoreography } from '../animation/cameraChoreography';
 import { bindPhoneChoreography } from '../animation/phoneChoreography';
 import {
   bindLightingChoreography,
-  playHeroLightingReveal,
+  playHeroPhoneEntrance,
 } from '../animation/lightingChoreography';
 import { bindAtmosphereChoreography } from '../animation/atmosphereChoreography';
 
@@ -27,6 +27,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export interface PhoneExperienceProps {
   selectedColor: PhoneColorId;
+  isSceneReady: boolean;
   dragRotYTargetRef: MutableRefObject<number>;
   /** Exposed container ref for future GSAP crossfade (e.g. exploded-view video section) */
   canvasWrapperRef: MutableRefObject<HTMLDivElement | null>;
@@ -35,12 +36,14 @@ export interface PhoneExperienceProps {
 
 interface VoidStudioStageProps {
   selectedColor: PhoneColorId;
+  isSceneReady: boolean;
   dragRotYTargetRef: MutableRefObject<number>;
   onSceneReady: () => void;
 }
 
 function VoidStudioStage({
   selectedColor,
+  isSceneReady,
   dragRotYTargetRef,
   onSceneReady,
 }: VoidStudioStageProps) {
@@ -58,6 +61,7 @@ function VoidStudioStage({
 
   // Mutable Three.js refs — zero React state updates during scroll
   const phoneGroupRef = useRef<THREE.Group>(null);
+  const introGroupRef = useRef<THREE.Group>(null);
   const dragGroupRef = useRef<THREE.Group>(null);
   const levitationGroupRef = useRef<THREE.Group>(null);
 
@@ -105,13 +109,14 @@ function VoidStudioStage({
     phone.materials.setColorVariant(selectedColor);
   }, [phone, selectedColor]);
 
-  // Single Master GSAP ScrollTrigger Choreography with 3 responsive tiers + reduced-motion support
+  // Single Master GSAP ScrollTrigger Choreography with 3 responsive tiers + Step 4 Hero phone entrance
   useEffect(() => {
     const phoneGroup = phoneGroupRef.current;
+    const introGroup = introGroupRef.current;
     const keyLight = keyLightRef.current;
     const fillLight = fillLightRef.current;
     const rimLight = rimLightRef.current;
-    if (!phoneGroup || !keyLight || !fillLight || !rimLight) return;
+    if (!phoneGroup || !introGroup || !keyLight || !fillLight || !rimLight) return;
 
     const mm = gsap.matchMedia();
     let heroIntroTl: gsap.core.Timeline | null = null;
@@ -119,7 +124,7 @@ function VoidStudioStage({
     const mountTierChoreography = (tier: ViewportTier, reducedMotion: boolean) => {
       const preset = STAGE_PRESETS[tier];
 
-      // Track Act 06 entry for smooth drag reset when scrolling backwards
+      // Track Configurator entry for smooth drag reset when scrolling backwards
       ScrollTrigger.create({
         trigger: '#section-configurator',
         start: 'top 60%',
@@ -151,7 +156,7 @@ function VoidStudioStage({
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (heroIntroTl && self.progress > 0.004) {
-              heroIntroTl.kill();
+              heroIntroTl.progress(1).kill();
               heroIntroTl = null;
             }
           },
@@ -181,8 +186,19 @@ function VoidStudioStage({
       bindLightingChoreography(masterTl, lightTargets);
       bindAtmosphereChoreography(masterTl);
 
-      // Act 01 opening silhouette + rim-light highlight reveal (only at top of page)
-      heroIntroTl = playHeroLightingReveal(lightTargets, reducedMotion);
+      // Step 4 Hero phone entrance: glides right -> left spinning into position once ready
+      if (isSceneReady) {
+        heroIntroTl = playHeroPhoneEntrance(
+          introGroup,
+          lightTargets,
+          tier === 'mobile',
+          reducedMotion
+        );
+      } else if (!reducedMotion && window.scrollY < 40) {
+        introGroup.position.set(tier === 'mobile' ? 20 : 28, 0, 0);
+        introGroup.rotation.set(0, Math.PI * 1.75, -0.08);
+        introGroup.scale.setScalar(0.9);
+      }
     };
 
     mm.add(
@@ -212,7 +228,7 @@ function VoidStudioStage({
       heroIntroTl?.kill();
       mm.revert();
     };
-  }, [camera]);
+  }, [camera, isSceneReady]);
 
   // Optimized 60fps loop: subtle levitation, damped horizontal drag, dynamic exposure,
   // HDRI rotation sweeps, and live camera.lookAt
@@ -303,11 +319,13 @@ function VoidStudioStage({
         intensity={LIGHTING_PROFILES.HERO.rimIntensity}
       />
 
-      {/* 3-Layer Nested Hierarchy: GSAP Stage -> Drag Turntable -> Levitation -> Original VOID V2 Model */}
+      {/* 4-Layer Nested Hierarchy: GSAP Scroll -> Hero Intro Spin -> Drag Turntable -> Levitation -> Original VOID V2 */}
       <group ref={phoneGroupRef} name="GsapPhoneStage">
-        <group ref={dragGroupRef} name="InteractiveDragStage">
-          <group ref={levitationGroupRef} name="LevitationStage">
-            <primitive object={phone.group} />
+        <group ref={introGroupRef} name="HeroIntroEntranceStage">
+          <group ref={dragGroupRef} name="InteractiveDragStage">
+            <group ref={levitationGroupRef} name="LevitationStage">
+              <primitive object={phone.group} />
+            </group>
           </group>
         </group>
       </group>
@@ -317,6 +335,7 @@ function VoidStudioStage({
 
 export function PhoneExperience({
   selectedColor,
+  isSceneReady,
   dragRotYTargetRef,
   canvasWrapperRef,
   onSceneReady,
@@ -357,6 +376,7 @@ export function PhoneExperience({
       >
         <VoidStudioStage
           selectedColor={selectedColor}
+          isSceneReady={isSceneReady}
           dragRotYTargetRef={dragRotYTargetRef}
           onSceneReady={onSceneReady}
         />

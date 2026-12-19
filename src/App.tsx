@@ -4,6 +4,7 @@ import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { PhoneExperience } from './components/PhoneExperience';
 import { LandingSections } from './components/LandingSections';
+import { Footer } from './components/Footer';
 import { type StorageTier } from './data/productConfig';
 
 const ReserveModal = lazy(() =>
@@ -24,17 +25,23 @@ export function App() {
     setIsSceneReady(true);
   }, []);
 
+  const handleOpenReserve = useCallback(() => {
+    setIsReserveOpen(true);
+  }, []);
+
   return (
     <div
       className="app-shell"
       data-finish={selectedColor}
       data-modal-open={isReserveOpen ? 'true' : 'false'}
     >
-      {/* Lightweight Multi-Layer Depth Atmosphere behind transparent R3F Canvas */}
+      {/* Multi-Layer Light & Dark Gradient Depth Atmosphere */}
       <div id="atmosphere-bg" className="atmosphere-bg" aria-hidden="true">
         <div className="atmosphere-depth-mid" />
+        <div className="atmosphere-depth-light" />
         <div id="hero-halo" className="hero-halo" />
         <div id="configurator-tint" className="configurator-tint" />
+        <div id="hero-light-beam" className="hero-light-beam" />
         <div className="atmosphere-vignette" />
       </div>
 
@@ -42,28 +49,35 @@ export function App() {
       <Preloader isReady={isSceneReady} />
 
       {/* Sticky Product Launch Bar */}
-      <Navbar />
+      <Navbar onOpenReserve={handleOpenReserve} />
 
-      {/* Layer 1: Transparent Fixed R3F Canvas */}
-      <PhoneExperience
-        selectedColor={selectedColor}
-        dragRotYTargetRef={dragRotYTargetRef}
-        canvasWrapperRef={canvasWrapperRef}
-        onSceneReady={handleSceneReady}
-      />
+      {/* Sticky 3D Experience Stage: keeps the 3D phone locked 1:1 to Configurator above Footer */}
+      <div className="experience-stage">
+        <div className="canvas-sticky-track" aria-hidden="true">
+          <PhoneExperience
+            selectedColor={selectedColor}
+            isSceneReady={isSceneReady}
+            dragRotYTargetRef={dragRotYTargetRef}
+            canvasWrapperRef={canvasWrapperRef}
+            onSceneReady={handleSceneReady}
+          />
+        </div>
 
-      {/* Layer 2: 12-Column Scrollable 6-Act Narrative & Studio Configurator */}
-      <LandingSections
-        selectedColor={selectedColor}
-        selectedStorage={selectedStorage}
-        isSceneReady={isSceneReady}
-        dragRotYTargetRef={dragRotYTargetRef}
-        onSelectColor={setSelectedColor}
-        onSelectStorage={setSelectedStorage}
-        onOpenReserve={() => setIsReserveOpen(true)}
-      />
+        <LandingSections
+          selectedColor={selectedColor}
+          selectedStorage={selectedStorage}
+          isSceneReady={isSceneReady}
+          dragRotYTargetRef={dragRotYTargetRef}
+          onSelectColor={setSelectedColor}
+          onSelectStorage={setSelectedStorage}
+          onOpenReserve={handleOpenReserve}
+        />
+      </div>
 
-      {/* Lazy-loaded Reservation Confirmation Modal */}
+      {/* Dedicated Pure-Black Footer Section (3D phone scrolls away above it) */}
+      <Footer />
+
+      {/* Lazy-loaded 2-Step Reservation Form & Thank-You Modal */}
       {isReserveOpen && (
         <Suspense fallback={null}>
           <ReserveModal

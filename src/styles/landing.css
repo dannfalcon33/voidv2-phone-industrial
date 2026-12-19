@@ -85,45 +85,99 @@ img {
   contain: strict;
 }
 
-/* Layer A: Subtle mid-ground tonal depth across all surfaces (dark & pearl) */
+/* Layer A: Mid-ground dark architectural gradient planes */
 .atmosphere-depth-mid {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(62% 54% at 50% 18%, rgba(255, 255, 255, 0.055) 0%, transparent 66%),
-    radial-gradient(56% 48% at 50% 88%, rgba(113, 141, 170, 0.055) 0%, transparent 70%);
+    linear-gradient(
+      148deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(174, 180, 189, 0.04) 24%,
+      rgba(21, 23, 27, 0.16) 52%,
+      rgba(5, 6, 8, 0.42) 100%
+    ),
+    radial-gradient(64% 52% at 18% 82%, rgba(8, 9, 12, 0.34) 0%, transparent 72%);
 }
 
-/* Layer B: Hero right-lane softbox halo separating titanium from obsidian */
+/* Layer B: Luminous light-tone studio depth washes contrasting against dark planes */
+.atmosphere-depth-light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(56% 42% at 68% 12%, rgba(236, 240, 246, 0.14) 0%, rgba(174, 180, 189, 0.05) 45%, transparent 76%),
+    radial-gradient(48% 44% at 24% 26%, rgba(232, 233, 231, 0.08) 0%, transparent 70%),
+    radial-gradient(52% 40% at 78% 86%, rgba(113, 141, 170, 0.09) 0%, transparent 72%);
+}
+
+/* Layer C: Hero right-lane softbox halo separating titanium from obsidian */
 .hero-halo {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(40% 50% at 68% 50%, rgba(174, 180, 189, 0.13) 0%, rgba(32, 35, 41, 0.14) 44%, transparent 74%),
-    radial-gradient(54% 34% at 68% 12%, rgba(113, 141, 170, 0.065) 0%, transparent 66%);
+    radial-gradient(42% 52% at 68% 50%, rgba(226, 232, 240, 0.15) 0%, rgba(56, 62, 74, 0.14) 44%, transparent 74%),
+    radial-gradient(56% 36% at 68% 10%, rgba(174, 180, 189, 0.1) 0%, transparent 66%);
 }
 
-/* Layer C: Finish-reactive ambient wash in Act 06 Configurator */
+/* Layer D: Finish-reactive ambient wash in Configurator */
 .configurator-tint {
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: radial-gradient(44% 52% at 32% 52%, var(--studio-tint) 0%, transparent 72%);
+  background: radial-gradient(46% 54% at 32% 52%, var(--studio-tint) 0%, transparent 72%);
   transition: background 0.5s ease;
 }
 
-/* Layer D: Lightweight perimeter studio vignette */
+/* Step 1 Opening Light Beam Sweep (left -> right anamorphic studio flare) */
+.hero-light-beam {
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  left: 0;
+  width: 58vw;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(113, 141, 170, 0.14) 24%,
+    rgba(232, 238, 246, 0.36) 46%,
+    rgba(255, 255, 255, 0.52) 50%,
+    rgba(232, 238, 246, 0.28) 55%,
+    rgba(113, 141, 170, 0.1) 76%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  filter: blur(22px);
+  will-change: transform, opacity;
+}
+
+/* Layer E: Deep outer architectural vignette for strong depth contrast */
 .atmosphere-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(84% 78% at 50% 50%, transparent 56%, rgba(4, 5, 8, 0.34) 100%);
+  background: radial-gradient(84% 76% at 50% 48%, transparent 50%, rgba(4, 5, 8, 0.44) 100%);
 }
 
-/* Layer 1: Persistent Transparent R3F Canvas */
-.canvas-backdrop {
-  position: fixed;
+/* Sticky Experience Stage: exact height of sections 1-6 so 3D phone unsticks 1:1 when Footer enters */
+.experience-stage {
+  position: relative;
+  margin-top: calc(var(--nav-height) * -1);
+}
+
+.canvas-sticky-track {
+  position: absolute;
   inset: 0;
   z-index: 1;
+  pointer-events: none;
+}
+
+/* Layer 1: Sticky Transparent R3F Canvas (real 100vh box, zero negative margin) */
+.canvas-backdrop {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
   pointer-events: none;
   will-change: opacity;
 }
@@ -263,20 +317,6 @@ img {
   letter-spacing: 0.22em;
 }
 
-.product-nav__model {
-  font-size: var(--text-meta);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: var(--void-electric-blue);
-  padding-left: var(--space-1);
-  border-left: 1px solid var(--hairline-strong);
-}
-
-.product-nav[data-theme='light'] .product-nav__model {
-  border-left-color: var(--pearl-hairline-strong);
-  color: #46607a;
-}
-
 .product-nav__links {
   grid-column: 4 / span 6;
   justify-self: center;
@@ -333,7 +373,8 @@ img {
   justify-self: end;
   position: relative;
   overflow: hidden;
-  text-decoration: none;
+  border: none;
+  font-family: var(--font-display);
   font-size: clamp(10.5px, 0.78vw, 11.5px);
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -342,6 +383,7 @@ img {
   border-radius: var(--radius-sm);
   background: var(--void-white);
   color: var(--void-obsidian);
+  cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-snappy), box-shadow var(--dur-med) var(--ease-snappy), background-color var(--dur-fast) ease;
 }
 
@@ -542,7 +584,6 @@ img {
    ACT 01 — THE REVEAL (Tight Unified Left Column + Cohesive HR Spec Bar)
    ========================================================================== */
 .act--hero {
-  margin-top: calc(var(--nav-height) * -1);
   padding-top: calc(var(--nav-height) + var(--space-4));
 }
 
@@ -746,11 +787,7 @@ img {
 
 .studio-turntable {
   grid-column: 1 / span 7;
-  min-height: clamp(380px, 58svh, 580px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-1) var(--space-2);
+  min-height: clamp(380px, 60svh, 580px);
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -760,60 +797,15 @@ img {
   cursor: grabbing;
 }
 
-.studio-turntable__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--hairline);
-}
-
-.studio-turntable__controls {
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--hairline);
-  background: rgba(21, 23, 27, 0.78);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.turntable-hint {
-  font-size: clamp(10.5px, 0.8vw, 11.5px);
-  letter-spacing: 0.04em;
-  color: var(--ink-secondary);
-}
-
-.turntable-reset {
-  border: none;
-  border-left: 1px solid var(--hairline-strong);
-  padding-left: var(--space-2);
-  background: transparent;
-  color: var(--void-white);
-  font-family: inherit;
-  font-size: clamp(10.5px, 0.8vw, 11.5px);
-  font-weight: 500;
-  cursor: pointer;
-  transition: color var(--dur-fast) var(--ease-snappy), transform var(--dur-fast) var(--ease-snappy);
-}
-
-.turntable-reset:hover {
-  color: var(--void-electric-blue);
-}
-
-.turntable-reset:active {
-  transform: scale(0.96);
-}
-
-/* Industrial Studio Configurator Console */
+/* Industrial Studio Configurator Console (Glassmorphism) */
 .studio-console {
   grid-column: 8 / span 5;
-  background: var(--void-graphite);
-  border: 1px solid var(--hairline);
+  background: var(--glass-dark-bg);
+  border: 1px solid var(--glass-dark-border);
   border-radius: var(--radius-md);
+  box-shadow: var(--glass-dark-highlight), var(--glass-dark-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   padding: var(--card-pad);
   display: flex;
   flex-direction: column;
@@ -908,7 +900,8 @@ img {
   padding: clamp(9px, 0.8vw, 11px) clamp(10px, 0.9vw, 12px);
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline);
-  background: var(--void-deep-graphite);
+  background: var(--glass-dark-card);
+  box-shadow: var(--glass-dark-highlight);
   color: var(--ink-secondary);
   font-family: inherit;
   text-align: left;
@@ -983,7 +976,8 @@ img {
   padding: clamp(10px, 0.85vw, 12px);
   border-radius: var(--radius-sm);
   border: 1px solid var(--hairline);
-  background: var(--void-deep-graphite);
+  background: var(--glass-dark-card);
+  box-shadow: var(--glass-dark-highlight);
   color: var(--ink-secondary);
   font-family: inherit;
   cursor: pointer;
@@ -1036,47 +1030,266 @@ img {
   gap: 3px;
 }
 
-/* 12-Col Aligned Footer */
-.launch-footer {
-  width: 100%;
-  margin-top: var(--space-4);
+/* ==========================================================================
+   DEDICATED PURE-BLACK FOOTER SECTION (#000000)
+   ========================================================================== */
+.site-footer {
+  position: relative;
+  z-index: 20;
+  background: #000000;
+  border-top: 1px solid var(--hairline);
+  padding: clamp(56px, 7vh, 88px) var(--gutter-x) clamp(32px, 4vh, 48px);
+}
+
+.site-footer__container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.site-footer__top {
+  align-items: start;
+  row-gap: var(--space-4);
+}
+
+.footer-col--brand {
+  grid-column: 1 / span 4;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.footer-col--nav {
+  grid-column: 6 / span 2;
+}
+
+.footer-col--legal {
+  grid-column: 8 / span 2;
+}
+
+.footer-col--contact {
+  grid-column: 10 / span 3;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--void-white);
+  width: fit-content;
+}
+
+.footer-brand__name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+}
+
+.footer-tagline {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+  max-width: 34ch;
+}
+
+.footer-meta-date {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  padding-top: 4px;
+}
+
+.footer-heading {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-2);
+}
+
+.footer-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-list a,
+.footer-list span {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: color var(--dur-fast) ease;
+}
+
+.footer-list a:hover {
+  color: var(--void-white);
+}
+
+.site-footer__legal-blocks {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+}
+
+.legal-note {
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.legal-note strong {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.site-footer__bottom {
   padding-top: var(--space-3);
   border-top: 1px solid var(--hairline);
-}
-
-.launch-footer__left {
-  grid-column: 1 / span 6;
-}
-
-.launch-footer__right {
-  grid-column: 7 / span 6;
-  justify-self: end;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
 }
 
 /* ==========================================================================
-   RESERVATION MODAL
+   RESERVATION FORM & THANK-YOU MODAL (GLASSMORPHISM)
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(8, 9, 11, 0.8);
+  background: rgba(4, 5, 8, 0.78);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   display: grid;
   place-items: center;
   padding: var(--gutter-x);
+  overflow-y: auto;
 }
 
 .modal-panel {
-  width: min(440px, 100%);
+  width: min(500px, 100%);
   padding: var(--card-pad);
   border-radius: var(--radius-md);
-  border: 1px solid var(--hairline-strong);
-  background: var(--void-graphite);
+  border: 1px solid var(--glass-dark-border);
+  background: linear-gradient(145deg, rgba(28, 31, 39, 0.82) 0%, rgba(13, 15, 20, 0.74) 100%);
+  box-shadow: var(--glass-dark-highlight), 0 28px 64px rgba(0, 0, 0, 0.6);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+.modal-config-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.modal-config-strip strong {
+  color: var(--void-white);
+  font-family: var(--font-display);
+}
+
+.reserve-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field input {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: rgba(8, 9, 11, 0.58);
+  color: var(--void-white);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.form-field input::placeholder {
+  color: var(--ink-muted);
+}
+
+.form-field input:focus {
+  border-color: var(--void-electric-blue);
+  background: rgba(8, 9, 11, 0.8);
+}
+
+.form-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.form-checkbox input {
+  margin-top: 3px;
+  accent-color: var(--void-electric-blue);
+  cursor: pointer;
+}
+
+.form-error {
+  font-size: 12px;
+  color: #f48b8b;
+}
+
+.thankyou-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.thankyou-emblem {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 2px;
+}
+
+.thankyou-copy {
+  text-align: center;
+  align-items: center;
+}
+
+.thankyou-copy strong {
+  color: var(--void-white);
+  font-weight: 500;
 }
 
 .modal-panel__header {
@@ -1323,6 +1536,22 @@ img {
   .act--console-collapsed .studio-console {
     grid-column: 2 / span 10;
   }
+
+  .footer-col--brand {
+    grid-column: 1 / span 6;
+  }
+
+  .footer-col--nav {
+    grid-column: 7 / span 3;
+  }
+
+  .footer-col--legal {
+    grid-column: 10 / span 3;
+  }
+
+  .footer-col--contact {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 767px) {
@@ -1354,7 +1583,6 @@ img {
   }
 
   .act--hero {
-    margin-top: calc(var(--nav-height) * -1);
     padding-top: calc(var(--nav-height) + 12px);
   }
 
@@ -1378,11 +1606,14 @@ img {
   .act-display__panel {
     grid-column: 1 / -1;
     margin-top: clamp(180px, 34svh, 280px);
-    padding: 16px;
+    padding: 16px 4px 8px;
     gap: 10px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--hairline);
-    background: linear-gradient(180deg, rgba(8, 9, 11, 0.78) 0%, rgba(8, 9, 11, 0.94) 100%);
+    border: none;
+    border-radius: 0;
+    background: linear-gradient(180deg, rgba(8, 9, 11, 0) 0%, rgba(8, 9, 11, 0.82) 22%, rgba(8, 9, 11, 0.94) 100%);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .act-hero__footer {
@@ -1404,8 +1635,11 @@ img {
 
   .act--material .act-material__top-left,
   .act--material .act-material__bottom-right {
-    background: linear-gradient(180deg, rgba(232, 233, 231, 0.88) 0%, rgba(232, 233, 231, 0.96) 100%);
-    border: 1px solid var(--pearl-hairline);
+    background: linear-gradient(180deg, rgba(232, 233, 231, 0) 0%, rgba(232, 233, 231, 0.86) 18%, rgba(232, 233, 231, 0.96) 100%);
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .act-material__grid {
@@ -1415,8 +1649,8 @@ img {
 
   .act-material__bottom-right {
     grid-column: 1 / -1;
-    padding: 6px 16px;
-    border-radius: var(--radius-md);
+    padding: 6px 4px;
+    border-top: 1px solid var(--pearl-hairline-strong);
   }
 
   .callout-row,
@@ -1430,6 +1664,7 @@ img {
 
   .act-identity__copy {
     border-left: 2px solid var(--void-electric-blue);
+    padding-left: 14px;
   }
 
   .display-readouts {
@@ -1443,16 +1678,15 @@ img {
     font-size: clamp(1.35rem, 6vw, 1.8rem);
   }
 
-  /* Act 06 Mobile Studio + Retractable Configurator Drawer */
+  /* Configurator Mobile Studio + Retractable Glassmorphic Drawer */
   .act--configurator {
     padding-top: calc(var(--nav-height) + 8px);
-    padding-bottom: 20px;
+    padding-bottom: 24px;
   }
 
   .studio-turntable {
     grid-column: 1 / -1;
     min-height: 36svh;
-    padding: 8px 0 10px;
     transition: min-height 0.36s var(--ease-snappy);
   }
 
@@ -1464,15 +1698,19 @@ img {
     grid-column: 1 / -1;
   }
 
-  .launch-footer {
-    margin-top: 16px;
-    padding-top: 12px;
+  .form-row-2 {
+    grid-template-columns: 1fr;
   }
 
-  .launch-footer__left,
-  .launch-footer__right {
+  .footer-col--brand,
+  .footer-col--nav,
+  .footer-col--legal,
+  .footer-col--contact {
     grid-column: 1 / -1;
-    justify-self: start;
+  }
+
+  .site-footer__legal-blocks {
+    grid-template-columns: 1fr;
   }
 }
 

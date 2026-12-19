@@ -8,17 +8,20 @@ const NAV_ITEMS = [
   { href: '#section-configurator', id: 'section-configurator', label: 'Configure' },
 ] as const;
 
-export function Navbar() {
+interface NavbarProps {
+  onOpenReserve: () => void;
+}
+
+export function Navbar({ onOpenReserve }: NavbarProps) {
   return (
     <header id="void-navbar" className="product-nav" data-theme="dark">
       <div className="product-nav__inner">
         <a href="#section-hero" className="product-nav__brand">
           <VoidLogoMark size={20} className="product-nav__mark" />
           <span className="product-nav__wordmark">VOID</span>
-          <span className="product-nav__model">V2</span>
         </a>
 
-        <nav className="product-nav__links" aria-label="Navegación de producto">
+        <nav className="product-nav__links" aria-label="Product navigation">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.id}
@@ -32,9 +35,9 @@ export function Navbar() {
           ))}
         </nav>
 
-        <a href="#section-configurator" className="product-nav__cta">
-          Reservar
-        </a>
+        <button type="button" className="product-nav__cta" onClick={onOpenReserve}>
+          Reserve
+        </button>
       </div>
     </header>
   );

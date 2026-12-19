@@ -11,7 +11,7 @@ if (!rootEl) {
 }
 
 if (!isAuthorizedHost()) {
-  rootEl.textContent = 'VOID V2 — Dominio no autorizado.';
+  rootEl.textContent = 'VOID — Unauthorized domain.';
 } else {
   installClientSecurityGuard();
   createRoot(rootEl).render(

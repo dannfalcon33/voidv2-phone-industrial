@@ -94,23 +94,77 @@ export function bindLightingChoreography(
 }
 
 /**
- * Plays the Act 01 cinematic lighting reveal (silhouette -> rim highlight -> full chassis reveal)
- * right after the preloader clears, without interfering with ScrollTrigger when scrolled.
+ * Step 4 of the First-Section Opening Choreography:
+ * After the background light beam (Step 1), header drop (Step 2), and Hero text (Step 3),
+ * the 3D VOID V2 glides in from RIGHT -> LEFT while spinning smoothly into its Hero pose,
+ * accompanied by a controlled rim-light and key-light bloom.
  */
-export function playHeroLightingReveal(
+export function playHeroPhoneEntrance(
+  introGroup: THREE.Group,
   targets: LightingChoreographyTargets,
+  isMobile: boolean,
   reducedMotion: boolean
 ): gsap.core.Timeline | null {
-  if (reducedMotion || window.scrollY > 40) return null;
+  if (reducedMotion || window.scrollY > 40) {
+    introGroup.position.set(0, 0, 0);
+    introGroup.rotation.set(0, 0, 0);
+    introGroup.scale.setScalar(1);
+    return null;
+  }
 
   const hero = LIGHTING_PROFILES.HERO;
-  const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  const startOffsetX = isMobile ? 20 : 28;
+  const startSpinY = Math.PI * 1.75;
+
+  // Stage phone cleanly off-screen to the right during Steps 1-3
+  introGroup.position.set(startOffsetX, 0, 0);
+  introGroup.rotation.set(0, startSpinY, -0.08);
+  introGroup.scale.setScalar(0.9);
+  targets.keyLight.intensity = 0.55;
+  targets.fillLight.intensity = 0.2;
+  targets.rimLight.intensity = 0.4;
+
+  const intro = gsap.timeline();
+
+  // Step 4 begins at 1.98s right as Hero text/CTA settle
+  const STEP4_START = 1.98;
 
   intro
-    .fromTo(targets.rimLight, { intensity: 0.2 }, { intensity: 3.1, duration: 0.55 }, 0)
-    .to(targets.rimLight, { intensity: hero.rimIntensity, duration: 0.65 }, 0.55)
-    .fromTo(targets.keyLight, { intensity: 0.25 }, { intensity: hero.keyIntensity, duration: 0.95 }, 0.28)
-    .fromTo(targets.fillLight, { intensity: 0.15 }, { intensity: hero.fillIntensity, duration: 0.85 }, 0.35);
+    .to(
+      introGroup.position,
+      { x: 0, duration: 1.25, ease: 'power3.out' },
+      STEP4_START
+    )
+    .to(
+      introGroup.rotation,
+      { y: 0, z: 0, duration: 1.32, ease: 'power3.out' },
+      STEP4_START
+    )
+    .to(
+      introGroup.scale,
+      { x: 1, y: 1, z: 1, duration: 1.15, ease: 'power2.out' },
+      STEP4_START
+    )
+    .to(
+      targets.rimLight,
+      { intensity: 3.1, duration: 0.48, ease: 'power2.out' },
+      STEP4_START + 0.08
+    )
+    .to(
+      targets.rimLight,
+      { intensity: hero.rimIntensity, duration: 0.68, ease: 'power2.inOut' },
+      STEP4_START + 0.56
+    )
+    .to(
+      targets.keyLight,
+      { intensity: hero.keyIntensity, duration: 0.95, ease: 'power3.out' },
+      STEP4_START + 0.14
+    )
+    .to(
+      targets.fillLight,
+      { intensity: hero.fillIntensity, duration: 0.85, ease: 'power2.out' },
+      STEP4_START + 0.24
+    );
 
   return intro;
 }

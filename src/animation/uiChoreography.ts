@@ -10,6 +10,7 @@ const ACT_SECTION_IDS = [
   'section-identity',
   'section-display',
   'section-configurator',
+  'section-footer',
 ] as const;
 
 const TRACKED_NAV_SECTIONS = [
@@ -21,8 +22,11 @@ const TRACKED_NAV_SECTIONS = [
 ] as const;
 
 /**
- * Coordinates editorial typography reveals, Act 01 Hero intro, active nav highlighting,
- * and smooth 1-scroll-per-section progression without blocking touch or drag interactions.
+ * Coordinates:
+ * - First-section 4-step cinematic opening (1. Light beam sweep -> 2. Header drop -> 3. Staggered text -> synced with Step 4 3D phone spin)
+ * - ScrollTrigger reveals for sections 2-6
+ * - Active navbar indicator
+ * - Desktop 1-scroll-per-section stepping (free scroll on tablet/mobile)
  */
 export function setupUiChoreography(root: HTMLElement): () => void {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,7 +39,6 @@ export function setupUiChoreography(root: HTMLElement): () => void {
     });
   };
 
-  // Single-scroll section stepper (1 wheel notch = smoothly advance to next/prev act)
   let scrollTween: gsap.core.Tween | null = null;
   let wheelLockUntil = 0;
 
@@ -44,12 +47,21 @@ export function setupUiChoreography(root: HTMLElement): () => void {
       (el): el is HTMLElement => el !== null
     );
 
+  const getSectionTargetY = (el: HTMLElement): number => {
+    const maxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const rectTop = el.getBoundingClientRect().top + window.scrollY;
+    return Math.min(Math.max(0, rectTop), maxScroll);
+  };
+
   const getNearestSectionIndex = (sections: HTMLElement[]): number => {
     const y = window.scrollY;
     let bestIdx = 0;
     let bestDist = Infinity;
     for (let i = 0; i < sections.length; i++) {
-      const dist = Math.abs(sections[i].offsetTop - y);
+      const dist = Math.abs(getSectionTargetY(sections[i]) - y);
       if (dist < bestDist) {
         bestDist = dist;
         bestIdx = i;
@@ -60,7 +72,7 @@ export function setupUiChoreography(root: HTMLElement): () => void {
 
   const scrollToSectionIndex = (sections: HTMLElement[], targetIdx: number) => {
     const clamped = Math.max(0, Math.min(sections.length - 1, targetIdx));
-    const targetY = sections[clamped].offsetTop;
+    const targetY = getSectionTargetY(sections[clamped]);
 
     scrollTween?.kill();
     if (prefersReducedMotion) {
@@ -84,7 +96,7 @@ export function setupUiChoreography(root: HTMLElement): () => void {
   };
 
   const handleWheel = (e: WheelEvent) => {
-    // Desktop-only 1-scroll stepping (>= 1024px); keep native free scroll on tablet/mobile
+    // Desktop-only 1-scroll stepping (>= 1024px); free native scroll on tablet/mobile
     if (e.ctrlKey || e.metaKey || window.innerWidth < 1024) return;
     if (appShell?.dataset.modalOpen === 'true') return;
     if (Math.abs(e.deltaY) < 8) return;
@@ -119,6 +131,15 @@ export function setupUiChoreography(root: HTMLElement): () => void {
   window.addEventListener('wheel', handleWheel, { passive: false });
   window.addEventListener('keydown', handleKeyDown);
 
+  let heroIntroUiTl: gsap.core.Timeline | null = null;
+  const cancelHeroIntroOnScroll = () => {
+    if (heroIntroUiTl && window.scrollY > 24) {
+      heroIntroUiTl.progress(1).kill();
+      heroIntroUiTl = null;
+    }
+  };
+  window.addEventListener('scroll', cancelHeroIntroOnScroll, { passive: true });
+
   const ctx = gsap.context(() => {
     // 1. Active navigation feedback across sections (zero React rerenders)
     TRACKED_NAV_SECTIONS.forEach((id) => {
@@ -135,17 +156,46 @@ export function setupUiChoreography(root: HTMLElement): () => void {
 
     if (prefersReducedMotion) return;
 
-    // 2. Act 01 Hero staged entrance synchronized with 3D rim-light reveal
+    // 2. First-section 4-step opening choreography (Steps 1, 2, 3 — synced with Step 4 3D phone spin)
     if (window.scrollY < 40) {
-      const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      heroTl
-        .fromTo('.hero-reveal-title', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.68, stagger: 0.08 }, 0.18)
-        .fromTo('.hero-reveal-body', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6 }, 0.34)
-        .fromTo('.hero-reveal-cta', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.56 }, 0.44)
-        .fromTo('.hero-reveal-meta', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.52, stagger: 0.06 }, 0.52);
+      const beamEl = document.getElementById('hero-light-beam');
+      const navbarEl = document.getElementById('void-navbar');
+
+      heroIntroUiTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      // STEP 1: Studio light beam sweeps left -> right across background once preloader clears
+      if (beamEl) {
+        heroIntroUiTl
+          .fromTo(
+            beamEl,
+            { xPercent: -135, opacity: 0 },
+            { xPercent: 145, duration: 0.95, ease: 'power2.inOut' },
+            0.35
+          )
+          .to(beamEl, { opacity: 0.92, duration: 0.3, ease: 'power1.out' }, 0.38)
+          .to(beamEl, { opacity: 0, duration: 0.42, ease: 'power1.in' }, 0.88);
+      }
+
+      // STEP 2: Header glides smoothly from top to bottom
+      if (navbarEl) {
+        heroIntroUiTl.fromTo(
+          navbarEl,
+          { yPercent: -100, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.56, ease: 'power3.out', clearProps: 'transform,opacity' },
+          0.95
+        );
+      }
+
+      // STEP 3: Hero text elements appear one by one (Title -> Kicker -> Body p -> CTA -> Specs)
+      heroIntroUiTl
+        .fromTo('.hero-reveal-title', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 1.32)
+        .fromTo('.hero-reveal-kicker', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.48 }, 1.52)
+        .fromTo('.hero-reveal-body', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.48 }, 1.7)
+        .fromTo('.hero-reveal-cta', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.48 }, 1.88)
+        .fromTo('.hero-reveal-meta', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.46 }, 2.04);
     }
 
-    // 3. Controlled ScrollTrigger editorial reveals for Acts 02-06
+    // 3. Controlled ScrollTrigger editorial reveals for sections 2-6
     const groups = gsap.utils.toArray<HTMLElement>('.reveal-group');
     groups.forEach((group) => {
       const items = group.querySelectorAll<HTMLElement>('.reveal-item');
@@ -172,7 +222,9 @@ export function setupUiChoreography(root: HTMLElement): () => void {
   return () => {
     window.removeEventListener('wheel', handleWheel);
     window.removeEventListener('keydown', handleKeyDown);
+    window.removeEventListener('scroll', cancelHeroIntroOnScroll);
     scrollTween?.kill();
+    heroIntroUiTl?.kill();
     ctx.revert();
   };
 }
